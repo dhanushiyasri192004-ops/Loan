@@ -237,11 +237,12 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                {/* Phone Number (OTP validation input) */}
+                {/* Phone Number & OTP verification row */}
                 <div>
                   <label className="block font-bold text-slate-400 mb-1.5">Phone Number</label>
-                  <div className="flex gap-2.5">
-                    <div className="relative flex-1">
+                  <div className="flex gap-2">
+                    {/* 10-digit Phone input */}
+                    <div className="relative flex-[2]">
                       <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                       <input
                         type="tel"
@@ -249,58 +250,60 @@ export default function RegisterPage() {
                         value={phone}
                         disabled={isPhoneVerified}
                         onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').substring(0, 10))}
-                        className={`w-full text-xs pl-10 pr-4 py-2.5 rounded-xl outline-none border ${
+                        className={`w-full text-xs pl-10 pr-2 py-2.5 rounded-xl outline-none border ${
                           isPhoneVerified ? 'bg-slate-900/60 text-slate-500 border-slate-850 cursor-not-allowed' : 'bg-white/2 text-white border-slate-800'
                         }`}
                         style={!isPhoneVerified ? { background: 'rgba(99,102,241,0.02)', border: '1px solid rgba(99,102,241,0.1)' } : undefined}
                       />
                     </div>
-                    {!isPhoneVerified ? (
-                      <button
-                        type="button"
-                        onClick={triggerSendOtp}
-                        disabled={otpLoading}
-                        className="px-3.5 py-2.5 bg-indigo-650 hover:bg-indigo-600 font-bold rounded-xl text-white transition-all whitespace-nowrap cursor-pointer"
-                      >
-                        {otpLoading ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
-                      </button>
-                    ) : (
-                      <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 rounded-xl">
-                        <CheckCircle2 size={12} /> Verified
-                      </span>
-                    )}
+
+                    {/* 6-digit OTP input */}
+                    <div className="relative w-24">
+                      <input
+                        type="text"
+                        placeholder="OTP"
+                        maxLength={6}
+                        value={otp}
+                        disabled={isPhoneVerified || !otpSent}
+                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                        className={`w-full text-xs px-2.5 py-2.5 rounded-xl text-center outline-none border ${
+                          isPhoneVerified 
+                            ? 'bg-slate-900/60 text-slate-500 border-slate-850 cursor-not-allowed' 
+                            : !otpSent 
+                              ? 'bg-slate-900/40 text-slate-600 border-slate-850/60 cursor-not-allowed' 
+                              : 'bg-white/2 text-white border-slate-800'
+                        }`}
+                        style={otpSent && !isPhoneVerified ? { background: 'rgba(99,102,241,0.02)', border: '1px solid rgba(99,102,241,0.1)' } : undefined}
+                      />
+                    </div>
+
+                    {/* Action Button */}
+                    <div className="w-24 flex-shrink-0">
+                      {isPhoneVerified ? (
+                        <span className="w-full h-full flex items-center justify-center gap-1 text-[10px] font-bold text-emerald-450 bg-emerald-500/10 border border-emerald-500/20 py-2.5 rounded-xl">
+                          <CheckCircle2 size={12} /> Verified
+                        </span>
+                      ) : !otpSent ? (
+                        <button
+                          type="button"
+                          onClick={triggerSendOtp}
+                          disabled={otpLoading}
+                          className="w-full py-2.5 bg-indigo-650 hover:bg-indigo-600 font-bold rounded-xl text-white transition-all text-center cursor-pointer"
+                        >
+                          {otpLoading ? '...' : 'Send OTP'}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleVerifyOtp}
+                          className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-xl text-white transition-all text-center cursor-pointer animate-pulse"
+                        >
+                          Verify
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
-
-                {/* OTP verify box */}
-                {otpSent && !isPhoneVerified && (
-                  <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-indigo-500/5 space-y-2.5 animate-slide-down">
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-indigo-400">Enter SMS Verification Code</span>
-                      <span className="text-[9px] text-slate-500">OTP Code: 123456</span>
-                    </div>
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Key size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                        <input
-                          type="text"
-                          placeholder="6-digit OTP code"
-                          value={otp}
-                          maxLength={6}
-                          onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                          className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl text-white bg-slate-900 border border-slate-800 outline-none"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleVerifyOtp}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-xl text-white transition-all cursor-pointer"
-                      >
-                        Verify OTP
-                      </button>
-                    </div>
-                  </div>
-                )}
 
                 {/* Mail id */}
                 <div>
