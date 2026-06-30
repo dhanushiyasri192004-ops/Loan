@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: loan_bridge_mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: loan_bridge_secret
+      MONGO_INITDB_DATABASE: loan_bridge_ai
+    volumes:
+      - mongodb_data:/data/db
+      - ./database/backups:/backups
+    networks:
+      - loan_bridge_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: loan_bridge_backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://admin:loan_bridge_secret@mongodb:27017/loan_bridge_ai?authSource=admin
+    depends_on:
+      - mongodb
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - loan_bridge_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: loan_bridge_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - loan_bridge_network
+
+volumes:
+  mongodb_data:
+
+networks:
+  loan_bridge_network:
+    driver: bridge
